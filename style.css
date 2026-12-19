@@ -108,3 +108,9 @@ a{color:var(--deep)}
   .btn--big{font-size:19px;padding:16px 20px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* v44: زر قناة واتساب */
+.wa{display:inline-flex;align-items:center;justify-content:center;gap:9px;margin-top:14px;padding:11px 20px;border-radius:999px;background:#fff;color:#0b6b5c;border:2px solid #25d366;font-weight:700;font-size:15.5px;text-decoration:none;box-shadow:0 4px 14px rgba(37,211,102,.22);transition:transform .15s}
+.wa svg{color:#25d366}
+.wa:hover{transform:translateY(-2px)}
+@media (max-width:480px){.wa{font-size:14px;padding:10px 14px}}
