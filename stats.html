@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>إحصائيات رفيق المسلم</title>
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="style.css">
+<style>
+  .st{padding:28px 0 48px}
+  .st h1{font-size:24px;margin-bottom:6px;color:var(--deep)}
+  .st p.note{color:var(--muted);font-size:14.5px;margin-bottom:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:22px}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+  .box b{display:block;font-size:34px;color:var(--deep);line-height:1.2}
+  .box span{color:var(--muted);font-size:14.5px}
+  .box.main{background:linear-gradient(170deg,var(--teal),var(--mint));color:#fff;border:0}
+  .box.main b,.box.main span{color:#fff}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+  th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right}
+  th{background:#e9f7f2;color:var(--deep)}
+  h2{font-size:19px;margin:22px 0 10px;color:var(--deep)}
+</style>
+</head>
+<body>
+<main class="wrap st">
+  <h1>إحصائيات رفيق المسلم</h1>
+  <p class="note">«تثبيت فعلي» بيتحسب لما التطبيق يتفتح أول مرة على الموبايل بعد التثبيت (مرة واحدة لكل جهاز، ومن غير أي بيانات شخصية). «تنزيل» هو عدد مرات تحميل الملف من GitHub، وده ممكن يبقى أكتر لأن في ناس بتنزّل ومش بتثبّت.</p>
+
+  <div class="grid">
+    <div class="box main"><b id="installs">—</b><span>تثبيت فعلي (كل النسخ)</span></div>
+    <div class="box"><b id="apk">—</b><span>تثبيت من ملف APK</span></div>
+    <div class="box"><b id="play">—</b><span>تثبيت من جوجل بلاي</span></div>
+    <div class="box"><b id="downloads">—</b><span>تنزيل الملف من GitHub</span></div>
+    <div class="box"><b id="page">—</b><span>ضغطات زرار التحميل في الصفحة</span></div>
+  </div>
+
+  <h2>التحديثات لكل إصدار</h2>
+  <table>
+    <thead><tr><th>الإصدار</th><th>تنزيل من GitHub</th><th>أجهزة اتحدّثت وفتحت الإصدار</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="3">جاري التحميل…</td></tr></tbody>
+  </table>
+</main>
+<script src="config.js"></script>
+<script>
+(function () {
+  var C = window.RAFIQ_CONFIG || {};
+  var base = (C.counter || 'https://abacus.jasoncameron.dev') + '/get/' + (C.counterNs || 'rafiq-almuslim.github.io') + '/';
+  function ar(n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
+  function $(id) { return document.getElementById(id); }
+  function get(key) {
+    return fetch(base + key).then(function (r) { return r.ok ? r.json() : { value: 0 }; })
+      .then(function (j) { return typeof j.value === 'number' ? j.value : 0; })
+      .catch(function () { return null; });
+  }
+  function show(id, v) { $(id).textContent = v == null ? '—' : ar(v); }
+  get('installs').then(function (v) { show('installs', v); });
+  get('installs-apk').then(function (v) { show('apk', v); });
+  get('installs-play').then(function (v) { show('play', v); });
+  get('page-downloads').then(function (v) { show('page', v); });
+
+  fetch('https://api.github.com/repos/' + C.owner + '/' + C.repo + '/releases?per_page=30')
+    .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+    .then(function (list) {
+      var total = 0, rows = [];
+      list.forEach(function (rel) {
+        var n = 0;
+        (rel.assets || []).forEach(function (a) { if (/\.apk$/i.test(a.name)) n += a.download_count || 0; });
+        total += n;
+        var m = /(\d+)\.(\d+)\.(\d+)/.exec(rel.tag_name || '');
+        var code = m ? 2001 + parseInt(m[3], 10) : null; // 1.0.50 = 2051
+        rows.push({ tag: rel.tag_name, n: n, code: code });
+      });
+      show('downloads', total);
+      var body = $('rows');
+      body.innerHTML = '';
+      rows.forEach(function (r) {
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + r.tag + '</td><td>' + ar(r.n) + '</td><td class="u">—</td>';
+        body.appendChild(tr);
+        if (r.code) get('updates-v' + r.code).then(function (v) { tr.querySelector('.u').textContent = v == null ? '—' : ar(v); });
+      });
+      if (!rows.length) body.innerHTML = '<tr><td colspan="3">لسه مفيش إصدارات</td></tr>';
+    })
+    .catch(function () { $('rows').innerHTML = '<tr><td colspan="3">GitHub مش بيرد دلوقتي، جرّب تاني بعد شوية.</td></tr>'; });
+})();
+</script>
+</body>
+</html>
