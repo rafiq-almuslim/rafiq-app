@@ -28,6 +28,15 @@
   <h1>إحصائيات رفيق المسلم</h1>
   <p class="note">«تثبيت فعلي» بيتحسب لما التطبيق يتفتح أول مرة على الموبايل بعد التثبيت (مرة واحدة لكل جهاز، ومن غير أي بيانات شخصية). «تنزيل» هو عدد مرات تحميل الملف من GitHub، وده ممكن يبقى أكتر لأن في ناس بتنزّل ومش بتثبّت.</p>
 
+  <h2>موجود حاليًا على كام موبايل</h2>
+  <p class="note">كل موبايل عليه التطبيق بيتحسب مرة واحدة بس في الأسبوع (حتى لو صاحبه ما فتحوش، ولو نزّله أكتر من مرة على نفس الموبايل ما بيتكررش)، واللي مسح التطبيق بيختفي من عدّ الأسبوع اللي بعده. الرقم ده بيبدأ يظهر من إصدار 1.0.53، والأسبوع الحالي بيكمل عدّ لحد آخره.</p>
+  <div class="grid">
+    <div class="box main"><b id="actLast">—</b><span>موبايل عليه التطبيق (الأسبوع اللي فات كامل)</span></div>
+    <div class="box"><b id="actNow">—</b><span>الأسبوع ده لحد دلوقتي</span></div>
+    <div class="box"><b id="actMonth">—</b><span>الشهر ده لحد دلوقتي</span></div>
+  </div>
+
+  <h2>التثبيت والتنزيل</h2>
   <div class="grid">
     <div class="box main"><b id="installs">—</b><span>تثبيت فعلي (كل النسخ)</span></div>
     <div class="box"><b id="apk">—</b><span>تثبيت من ملف APK</span></div>
@@ -55,6 +64,18 @@
       .catch(function () { return null; });
   }
   function show(id, v) { $(id).textContent = v == null ? '—' : ar(v); }
+  function isoWeek(d) {
+    var t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+    var day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day);
+    var y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    var w = Math.ceil(((t - y0) / 86400000 + 1) / 7);
+    return 'active-w' + t.getUTCFullYear() + '-' + (w < 10 ? '0' + w : w);
+  }
+  var now = new Date();
+  var m = now.getUTCMonth() + 1;
+  get(isoWeek(now)).then(function (v) { show('actNow', v); });
+  get(isoWeek(new Date(now.getTime() - 7 * 86400000))).then(function (v) { show('actLast', v); });
+  get('active-m' + now.getUTCFullYear() + '-' + (m < 10 ? '0' + m : m)).then(function (v) { show('actMonth', v); });
   get('installs').then(function (v) { show('installs', v); });
   get('installs-apk').then(function (v) { show('apk', v); });
   get('installs-play').then(function (v) { show('play', v); });
