@@ -114,3 +114,7 @@ a{color:var(--deep)}
 .wa svg{color:#25d366}
 .wa:hover{transform:translateY(-2px)}
 @media (max-width:480px){.wa{font-size:14px;padding:10px 14px}}
+
+/* زر تحميل الآيفون */
+.btn--ios{background:linear-gradient(180deg,#2fe0cc,#0e9b8e);color:#04322c;box-shadow:0 6px 18px rgba(14,155,142,.35);margin-top:14px;animation:none}
+.btn--ios:hover{box-shadow:0 10px 24px rgba(14,155,142,.45)}
